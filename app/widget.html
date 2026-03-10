@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://live.zwidgets.com/js-sdk/1.2/ZohoEmbededAppSDK.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="css/index.css">
+</head>
+<body>
+    <div class="form-container">
+        <!-- Pop-up Form for Stakeholder Entry -->
+        <div id="stakeholder-form" class="stakeholder-form">
+            <form id="record-form">
+                <label for="stake-holder-type">Stakeholder Type</label>
+                <select id="stake-holder-type" name="stake-holder-type" onchange="toggleForms()">
+                    <option value="" disabled selected>Select an option</option>
+                    <option value="Natural Person">Natural Person</option>
+                    <option value="Legal Person">Legal Person</option>
+                </select>
+
+                <!-- Natural Person Form -->
+                <div id="natural-person-form" style="display: none;">
+                    <label for="title">Title</label>
+                    <select id="title" name="title">
+                        <option value="" disabled selected>Select Title</option>
+                        <option value="Mr.">Mr.</option>
+                        <option value="Ms.">Ms.</option>
+                        <option value="Mrs.">Mrs.</option>
+                        <option value="Dr.">Dr.</option>
+                    </select>
+
+                    <label for="first-name">First Name <span class="mandatory">*</span></label>
+                    <input type="text" id="first-name" name="first-name" required>
+
+                    <label for="middle-name">Middle Name</label>
+                    <input type="text" id="middle-name" name="middle-name">
+
+                    <label for="last-name">Last Name <span class="mandatory">*</span></label>
+                    <input type="text" id="last-name" name="last-name" required>
+
+                    <label for="natural-stakeholder-role">Stakeholder Role <span class="mandatory">*</span></label>
+                    <div class="custom-multiselect">
+                        <div id="selected-options"></div>
+                        <input type="text" id="role-input" placeholder="Select roles..." readonly />
+                        <div id="options-list" class="options">
+                          <div data-value="General Manager/Representative">General Manager/Representative</div>
+                          <div data-value="Secretary">Secretary</div>
+                          <div data-value="Director">Director</div>
+                          <div data-value="Shareholder">Shareholder</div>
+                          <div data-value="UBO">UBO</div>
+                          <div data-value="Authorized Person (for legal person)">Authorized Person (for legal person)</div>
+                          <div data-value="Power of Attorney">Power of Attorney</div>
+                          <div data-value="Head Office">Head Office</div>
+                          <div data-value="2nd Layer_shareholders">2nd Layer_shareholders</div>
+                          <div data-value="2nd Layer_UBO">2nd Layer_UBO</div>
+                          <div data-value="2nd Layer_Stakeholders">2nd Layer_Stakeholders</div>
+                          <div data-value="3rd Layer_shareholders">3rd Layer_shareholders</div>
+                          <div data-value="3rd Layer_UBO">3rd Layer_UBO</div>
+                          <div data-value="3rd Layer_Stakeholders">3rd Layer_Stakeholders</div>
+                          <div data-value="4th Layer_shareholders">4th Layer_shareholders</div>
+                          <div data-value="4th Layer_UBO">4th Layer_UBO</div>
+                          <div data-value="4th Layer_Stakeholders">4th Layer_Stakeholders</div>
+                          <div data-value="2nd Layer_Authorized Person">2nd Layer_Authorized Person</div>
+                          <div data-value="3rd Layer_Authorized Person">3rd Layer_Authorized Person</div>
+                          <div data-value="4th Layer_Authorized Person">4th Layer_Authorized Person</div>
+                        </div>
+                        <input type="hidden" id="role-values" name="role-values" value="" />
+                    </div>
+
+                    <div id="shares-container" style="display: none;">
+                        <label for="number-of-shares">Number of Shares <span class="mandatory">*</span></label>
+                        <input type="number" id="number-of-shares" name="number-of-shares">
+                    </div>
+
+                    <label for="email-address">Email Address</label>
+                    <input type="email" id="email-address" name="email-address">
+                </div>
+
+                <!-- Legal Person Form -->
+                <div id="legal-person-form" style="display: none;">
+                    <label for="registered-name">Registered Name <span class="mandatory">*</span></label>
+                    <input type="text" id="registered-name" name="registered-name" required>
+
+                    <!-- Inside #legal-person-form -->
+                    <label for="legal-stakeholder-role">Stakeholder Role <span class="mandatory">*</span></label>
+                    <div class="custom-multiselect">
+                    <div id="legal-selected-options"></div>
+                    <input type="text" id="legal-role-input" placeholder="Select roles..." readonly/>
+                    <div id="legal-options-list" class="options">
+                        <div data-value="Shareholder">Shareholder</div>
+                        <div data-value="2nd Layer_shareholders">2nd Layer_shareholders</div>
+                        <div data-value="3rd Layer_shareholders">3rd Layer_shareholders</div>
+                        <div data-value="4th Layer_shareholders">4th Layer_shareholders</div>
+                    </div>
+                    <input type="hidden" id="legal-role-values" name="role-values" value="" />
+                    </div>
+
+                    <label for="legal-number-of-shares">Number of Shares <span class="mandatory">*</span></label>
+                    <input type="number" id="legal-number-of-shares" name="legal-number-of-shares" required>
+
+                    <label for="legal-email-address">Email Address <span class="mandatory">*</span></label>
+                    <input type="email" id="legal-email-address" name="legal-email-address" required>
+                </div>
+
+                <div class="popup-overlay hidden" id="popup">
+                    <div class="popup-content">
+                      <button class="close-button" onclick="hidePopup()"></button>
+                      <h3 id="popupTitle">Action Status</h3>
+                      <p id="popupMessage">Default message</p>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button class="submit-button" type="button" id="submit_button_id">Submit</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
