@@ -3,116 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://live.zwidgets.com/js-sdk/1.2/ZohoEmbededAppSDK.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" type="text/css" href="css/index.css">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
 </head>
-<body>
-    <div class="form-container">
-        <!-- Pop-up Form for Stakeholder Entry -->
-        <div id="stakeholder-form" class="stakeholder-form">
-            <form id="record-form">
-                <label for="stake-holder-type">Stakeholder Type</label>
-                <select id="stake-holder-type" name="stake-holder-type" onchange="toggleForms()">
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4 text-xs">
+    <div class="bg-white w-full max-w-md rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+        <div class="bg-slate-800 p-4 text-center">
+            <h2 class="text-white font-semibold text-lg uppercase tracking-wide">Stakeholder Informations</h2>
+        </div>
+        
+        <form id="record-form" class="p-6 space-y-4" novalidate>
+            <div>
+                <label for="stake-holder-type" class="block font-bold text-slate-700 mb-1">Stakeholder Type <span class="text-red-500">*</span></label>
+                <select id="stake-holder-type" name="stake-holder-type" onchange="toggleForms()" class="w-full border border-slate-300 rounded-lg p-2.5 bg-white outline-none focus:ring-2 focus:ring-blue-500">
                     <option value="" disabled selected>Select an option</option>
                     <option value="Natural Person">Natural Person</option>
                     <option value="Legal Person">Legal Person</option>
                 </select>
+                <div id="type-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Stakeholder Type is empty</div>
+            </div>
 
-                <!-- Natural Person Form -->
-                <div id="natural-person-form" style="display: none;">
-                    <label for="title">Title</label>
-                    <select id="title" name="title">
+            <div id="natural-person-form" class="space-y-4" style="display: none;">
+                <div>
+                    <label for="title" class="block font-bold text-slate-700 mb-1">Title <span class="text-red-500">*</span></label>
+                    <select id="title" name="title" class="w-full border border-slate-300 rounded-lg p-2.5">
                         <option value="" disabled selected>Select Title</option>
                         <option value="Mr.">Mr.</option>
                         <option value="Ms.">Ms.</option>
                         <option value="Mrs.">Mrs.</option>
                         <option value="Dr.">Dr.</option>
                     </select>
-
-                    <label for="first-name">First Name <span class="mandatory">*</span></label>
-                    <input type="text" id="first-name" name="first-name" required>
-
-                    <label for="middle-name">Middle Name</label>
-                    <input type="text" id="middle-name" name="middle-name">
-
-                    <label for="last-name">Last Name <span class="mandatory">*</span></label>
-                    <input type="text" id="last-name" name="last-name" required>
-
-                    <label for="natural-stakeholder-role">Stakeholder Role <span class="mandatory">*</span></label>
-                    <div class="custom-multiselect">
-                        <div id="selected-options"></div>
-                        <input type="text" id="role-input" placeholder="Select roles..." readonly />
-                        <div id="options-list" class="options">
-                          <div data-value="General Manager/Representative">General Manager/Representative</div>
-                          <div data-value="Secretary">Secretary</div>
-                          <div data-value="Director">Director</div>
-                          <div data-value="Shareholder">Shareholder</div>
-                          <div data-value="UBO">UBO</div>
-                          <div data-value="Authorized Person (for legal person)">Authorized Person (for legal person)</div>
-                          <div data-value="Power of Attorney">Power of Attorney</div>
-                          <div data-value="Head Office">Head Office</div>
-                          <div data-value="2nd Layer_shareholders">2nd Layer_shareholders</div>
-                          <div data-value="2nd Layer_UBO">2nd Layer_UBO</div>
-                          <div data-value="2nd Layer_Stakeholders">2nd Layer_Stakeholders</div>
-                          <div data-value="3rd Layer_shareholders">3rd Layer_shareholders</div>
-                          <div data-value="3rd Layer_UBO">3rd Layer_UBO</div>
-                          <div data-value="3rd Layer_Stakeholders">3rd Layer_Stakeholders</div>
-                          <div data-value="4th Layer_shareholders">4th Layer_shareholders</div>
-                          <div data-value="4th Layer_UBO">4th Layer_UBO</div>
-                          <div data-value="4th Layer_Stakeholders">4th Layer_Stakeholders</div>
-                          <div data-value="2nd Layer_Authorized Person">2nd Layer_Authorized Person</div>
-                          <div data-value="3rd Layer_Authorized Person">3rd Layer_Authorized Person</div>
-                          <div data-value="4th Layer_Authorized Person">4th Layer_Authorized Person</div>
-                        </div>
-                        <input type="hidden" id="role-values" name="role-values" value="" />
+                    <div id="title-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Title is empty</div>
+                </div>
+                <div>
+                    <label for="first-name" class="block font-bold text-slate-700 mb-1">First Name <span class="text-red-500">*</span></label>
+                    <input type="text" id="first-name" name="first-name" class="w-full border border-slate-300 rounded-lg p-2.5">
+                    <div id="first-name-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">First Name is empty</div>
+                </div>
+                <div>
+                    <label for="middle-name" class="block font-bold text-slate-700 mb-1">Middle Name</label>
+                    <input type="text" id="middle-name" name="middle-name" class="w-full border border-slate-300 rounded-lg p-2.5">
+                </div>
+                <div>
+                    <label for="last-name" class="block font-bold text-slate-700 mb-1">Last Name <span class="text-red-500">*</span></label>
+                    <input type="text" id="last-name" name="last-name" class="w-full border border-slate-300 rounded-lg p-2.5">
+                    <div id="last-name-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Last Name is empty</div>
+                </div>
+                
+                <div class="relative custom-multiselect">
+                    <label for="natural-stakeholder-role" class="block font-bold text-slate-700 mb-1">Stakeholder Role <span class="text-red-500">*</span></label>
+                    <div id="selected-options" class="flex flex-wrap gap-2 mb-2"></div>
+                    <input type="text" id="role-input" placeholder="Select roles..." readonly class="w-full border border-slate-300 rounded-lg p-2.5 cursor-pointer bg-white" />
+                    <div id="options-list" class="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl max-h-48 overflow-y-auto hidden">
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="General Manager/Representative">General Manager/Representative</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="Secretary">Secretary</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="Director">Director</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="Shareholder">Shareholder</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="UBO">UBO</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="Authorized Person (for legal person)">Authorized Person (for legal person)</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="Power of Attorney">Power of Attorney</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="Head Office">Head Office</div>
                     </div>
-
-                    <div id="shares-container" style="display: none;">
-                        <label for="number-of-shares">Number of Shares <span class="mandatory">*</span></label>
-                        <input type="number" id="number-of-shares" name="number-of-shares">
-                    </div>
-
-                    <label for="email-address">Email Address</label>
-                    <input type="email" id="email-address" name="email-address">
+                    <input type="hidden" id="role-values" name="role-values" value="" />
+                    <div id="role-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Stakeholder Role is empty</div>
                 </div>
 
-                <!-- Legal Person Form -->
-                <div id="legal-person-form" style="display: none;">
-                    <label for="registered-name">Registered Name <span class="mandatory">*</span></label>
-                    <input type="text" id="registered-name" name="registered-name" required>
+                <div id="shares-container" style="display: none;">
+                    <label for="number-of-shares" class="block font-bold text-slate-700 mb-1">Number of Shares <span class="text-red-500">*</span></label>
+                    <input type="text" id="number-of-shares" name="number-of-shares" class="w-full border border-slate-300 rounded-lg p-2.5 share-input">
+                    <div id="shares-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Number of Shares is empty</div>
+                </div>
 
-                    <!-- Inside #legal-person-form -->
-                    <label for="legal-stakeholder-role">Stakeholder Role <span class="mandatory">*</span></label>
-                    <div class="custom-multiselect">
-                    <div id="legal-selected-options"></div>
-                    <input type="text" id="legal-role-input" placeholder="Select roles..." readonly/>
-                    <div id="legal-options-list" class="options">
-                        <div data-value="Shareholder">Shareholder</div>
-                        <div data-value="2nd Layer_shareholders">2nd Layer_shareholders</div>
-                        <div data-value="3rd Layer_shareholders">3rd Layer_shareholders</div>
-                        <div data-value="4th Layer_shareholders">4th Layer_shareholders</div>
+                <div>
+                    <label for="email-address" class="block font-bold text-slate-700 mb-1">Email Address</label>
+                    <input type="email" id="email-address" name="email-address" class="w-full border border-slate-300 rounded-lg p-2.5">
+                    <div id="email-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Invalid email format (Ex. lebron@gmail.com)</div>
+                </div>
+            </div>
+
+            <div id="legal-person-form" class="space-y-4" style="display: none;">
+                <div>
+                    <label for="registered-name" class="block font-bold text-slate-700 mb-1">Registered Name <span class="text-red-500">*</span></label>
+                    <input type="text" id="registered-name" name="registered-name" class="w-full border border-slate-300 rounded-lg p-2.5">
+                    <div id="legal-name-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Registered Name is empty</div>
+                </div>
+                
+                <div class="relative custom-multiselect">
+                    <label for="legal-stakeholder-role" class="block font-bold text-slate-700 mb-1">Stakeholder Role <span class="text-red-500">*</span></label>
+                    <div id="legal-selected-options" class="flex flex-wrap gap-2 mb-2"></div>
+                    <input type="text" id="legal-role-input" placeholder="Select roles..." readonly class="w-full border border-slate-300 rounded-lg p-2.5 cursor-pointer bg-white" />
+                    <div id="legal-options-list" class="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl max-h-48 overflow-y-auto hidden">
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="Shareholder">Shareholder</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="2nd Layer_shareholders">2nd Layer_shareholders</div>
                     </div>
                     <input type="hidden" id="legal-role-values" name="role-values" value="" />
-                    </div>
-
-                    <label for="legal-number-of-shares">Number of Shares <span class="mandatory">*</span></label>
-                    <input type="number" id="legal-number-of-shares" name="legal-number-of-shares" required>
-
-                    <label for="legal-email-address">Email Address <span class="mandatory">*</span></label>
-                    <input type="email" id="legal-email-address" name="legal-email-address" required>
+                    <div id="legal-role-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Stakeholder Role is empty</div>
                 </div>
 
-                <div class="popup-overlay hidden" id="popup">
-                    <div class="popup-content">
-                      <button class="close-button" onclick="hidePopup()"></button>
-                      <h3 id="popupTitle">Action Status</h3>
-                      <p id="popupMessage">Default message</p>
-                    </div>
+                <div>
+                    <label for="legal-number-of-shares" class="block font-bold text-slate-700 mb-1">Number of Shares <span class="text-red-500">*</span></label>
+                    <input type="text" id="legal-number-of-shares" name="legal-number-of-shares" class="w-full border border-slate-300 rounded-lg p-2.5 share-input">
+                    <div id="legal-shares-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Number of Shares is empty</div>
                 </div>
+                <div>
+                    <label for="legal-email-address" class="block font-bold text-slate-700 mb-1">Email Address</label>
+                    <input type="email" id="legal-email-address" name="legal-email-address" class="w-full border border-slate-300 rounded-lg p-2.5">
+                    <div id="legal-email-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Invalid email format (Ex. lebron@gmail.com)</div>
+                </div>
+            </div>
 
-                <!-- Submit Button -->
-                <button class="submit-button" type="button" id="submit_button_id">Submit</button>
-            </form>
+            <button class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-md transition-all active:scale-[0.98] hidden" type="button" id="submit_button_id">Submit</button>
+        </form>
+    </div>
+
+    <div id="popup" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 text-center">
+            <div id="modal-icon" class="mx-auto flex items-center justify-center h-12 w-12 rounded-full mb-4 text-2xl font-bold"></div>
+            <h3 id="popupTitle" class="text-lg font-bold text-slate-900 mb-6"></h3>
+            <button onclick="hidePopup()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg">Close</button>
         </div>
     </div>
 

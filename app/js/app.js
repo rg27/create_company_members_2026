@@ -1,23 +1,45 @@
-// Constants
 const SELECTORS = {
   stakeholderType: "stake-holder-type",
   naturalForm: "natural-person-form",
   legalForm: "legal-person-form",
   sharesContainer: "shares-container",
-  shareholderContainer: "shareholder-container",
   submitButton: "submit_button_id",
+  typeError: "type-error",
   popup: "popup",
   popupTitle: "popupTitle",
-  popupMessage: "popupMessage",
-  form: "record-form",
 };
 
-// Global
-let selectedRoles = [];
-let stakeholderRecord = {};
-let application_id, application_name, contact_id, account_id, deal_id, cm_id, gender;
+let state = {
+  application_id: null,
+  account_id: null,
+  isSubmitting: false
+};
 
-// Utility to get role-based selectors
+let selectedRoles = [];
+
+function validateEmail(email) {
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return re.test(String(email).toLowerCase());
+}
+
+function formatNumber(value) {
+  if (!value) return "";
+  const cleanValue = value.replace(/,/g, "").replace(/\D/g, "");
+  return cleanValue.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function handleShareInputFormatting() {
+  document.querySelectorAll(".share-input").forEach(input => {
+    input.addEventListener("input", (e) => {
+      const cursorPosition = e.target.selectionStart;
+      const originalLength = e.target.value.length;
+      e.target.value = formatNumber(e.target.value);
+      const newLength = e.target.value.length;
+      e.target.setSelectionRange(cursorPosition + (newLength - originalLength), cursorPosition + (newLength - originalLength));
+    });
+  });
+}
+
 function getRoleSelectors() {
   const type = document.getElementById(SELECTORS.stakeholderType).value;
   const isLegal = type === "Legal Person";
@@ -29,38 +51,47 @@ function getRoleSelectors() {
   };
 }
 
-// Popup Display
-function showPopup(message, type = "restricted") {
+function showPopup(type = "error") {
   const popup = document.getElementById(SELECTORS.popup);
+  const icon = document.getElementById("modal-icon");
+  const title = document.getElementById(SELECTORS.popupTitle);
   popup.classList.remove("hidden");
-  popup.classList.toggle("success", type === "success");
-  popup.classList.toggle("restricted", type !== "success");
-  document.getElementById(SELECTORS.popupTitle).textContent = "Action Status";
-  document.getElementById(SELECTORS.popupMessage).innerHTML = message;
+  
+  if (type === "success") {
+    icon.innerHTML = "✓";
+    icon.className = "mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 text-green-600";
+    title.textContent = "Success";
+  } else {
+    icon.innerHTML = "!";
+    icon.className = "mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 text-red-600";
+    title.textContent = "Internal server error.";
+  }
 }
 
 function hidePopup() {
-  ZOHO.CRM.UI.Popup.close();
+  document.getElementById(SELECTORS.popup).classList.add("hidden");
 }
 
-// Show/hide Natural vs Legal Forms
 function toggleForms() {
   const type = document.getElementById(SELECTORS.stakeholderType).value;
   const isNatural = type === "Natural Person";
-
+  
   document.getElementById(SELECTORS.naturalForm).style.display = isNatural ? "block" : "none";
   document.getElementById(SELECTORS.legalForm).style.display = isNatural ? "none" : "block";
+  
+  const submitBtn = document.getElementById(SELECTORS.submitButton);
+  if (type) {
+    submitBtn.classList.remove("hidden");
+    document.querySelectorAll('[id$="-error"]').forEach(el => el.classList.add("hidden"));
+  }
 
-  // Reset selected roles
-  const { hiddenInput } = getRoleSelectors();
   selectedRoles = [];
-  hiddenInput.value = "";
   updateSelectedRolesUI([]);
 }
 
-// Role dropdown logic
 function updateDropdownOptions() {
   const { optionsList } = getRoleSelectors();
+  if (!optionsList) return;
   optionsList.querySelectorAll("div[data-value]").forEach(opt => {
     opt.style.display = selectedRoles.includes(opt.dataset.value) ? "none" : "block";
   });
@@ -68,6 +99,7 @@ function updateDropdownOptions() {
 
 function updateSelectedRolesUI(presetRoles = selectedRoles) {
   const { selectedContainer, hiddenInput } = getRoleSelectors();
+  if (!selectedContainer) return;
   selectedContainer.innerHTML = "";
   presetRoles.forEach(role => {
     const tag = document.createElement("div");
@@ -79,23 +111,17 @@ function updateSelectedRolesUI(presetRoles = selectedRoles) {
   selectedRoles = presetRoles;
 }
 
-// Handle dropdown + removal
 function handleRoleClickEvents() {
   document.addEventListener("click", (e) => {
     const { input, optionsList, selectedContainer } = getRoleSelectors();
+    if (!input) return;
 
-    // Toggle dropdown
     if (e.target === input) {
       updateDropdownOptions();
-      optionsList.style.display = optionsList.style.display === "block" ? "none" : "block";
+      optionsList.classList.toggle("hidden");
+      return; 
     }
 
-    // Hide dropdown if clicking outside
-    if (!e.target.closest(".custom-multiselect")) {
-      optionsList.style.display = "none";
-    }
-
-    // Add role
     const option = e.target.closest("div[data-value]");
     if (option && optionsList.contains(option)) {
       const value = option.dataset.value;
@@ -103,182 +129,150 @@ function handleRoleClickEvents() {
         selectedRoles.push(value);
         updateSelectedRolesUI();
         toggleSharesField();
+        updateDropdownOptions();
+        const errorId = document.getElementById(SELECTORS.stakeholderType).value === "Legal Person" ? "legal-role-error" : "role-error";
+        document.getElementById(errorId)?.classList.add("hidden");
       }
-      optionsList.style.display = "none";
+      return; 
     }
 
-    // Remove role
     if (e.target.classList.contains("remove") && selectedContainer.contains(e.target)) {
       const value = e.target.dataset.value;
       selectedRoles = selectedRoles.filter(role => role !== value);
       updateSelectedRolesUI();
       toggleSharesField();
+      updateDropdownOptions();
+      return;
+    }
+
+    if (!e.target.closest(".custom-multiselect")) {
+      const allLists = document.querySelectorAll("#options-list, #legal-options-list");
+      allLists.forEach(list => list.classList.add("hidden"));
     }
   });
 }
 
 function toggleSharesField() {
-  const sharesContainer = document.getElementById(SELECTORS.sharesContainer);
-  sharesContainer.style.display = selectedRoles.includes("Shareholder") ? "block" : "none";
+  const type = document.getElementById(SELECTORS.stakeholderType).value;
+  const container = document.getElementById(SELECTORS.sharesContainer);
+  if (type === "Natural Person") {
+    container.style.display = selectedRoles.includes("Shareholder") ? "block" : "none";
+  }
 }
 
 function getSelectedRoles() {
   const { hiddenInput } = getRoleSelectors();
-  console.log(hiddenInput.value);
-  return hiddenInput.value.split(",").filter(r => r.trim());
+  return hiddenInput ? hiddenInput.value.split(",").filter(r => r.trim()) : [];
 }
 
-function getFullName() {
+async function handleSubmit(event) {
+  event.preventDefault();
+  if (state.isSubmitting) return;
+
   const type = document.getElementById(SELECTORS.stakeholderType).value;
+  let hasError = false;
+
+  document.querySelectorAll('[id$="-error"]').forEach(el => el.classList.add("hidden"));
+
+  if (!type) {
+    document.getElementById(SELECTORS.typeError).classList.remove("hidden");
+    hasError = true;
+  }
+
   if (type === "Natural Person") {
-    return `${document.getElementById("first-name").value} ${document.getElementById("middle-name").value} ${document.getElementById("last-name").value}`.trim();
-  }
-  return document.getElementById("registered-name").value;
-}
-
-async function create_record(event) {
-   event.preventDefault();
-
-  const submitBtn = document.getElementById(SELECTORS.submitButton);
-  submitBtn.disabled = true;
-  submitBtn.textContent = "Submitting...";
-
-  if (!application_id) {
-    alert("Application ID not found.");
-    submitBtn.disabled = false;
-    submitBtn.textContent = "Submit";
-    return;
-  }
-
-  const title = document.getElementById("title")?.value;
-
-  if (["Mrs.", "Ms."].includes(title)) {
-    gender = "Female";
-  } else if (title === "Mr.") {
-    gender = "Male";
-  } else {
-    gender = "";
+    if (!document.getElementById("title").value) { document.getElementById("title-error").classList.remove("hidden"); hasError = true; }
+    if (!document.getElementById("first-name").value.trim()) { document.getElementById("first-name-error").classList.remove("hidden"); hasError = true; }
+    if (!document.getElementById("last-name").value.trim()) { document.getElementById("last-name-error").classList.remove("hidden"); hasError = true; }
+    if (getSelectedRoles().length === 0) { document.getElementById("role-error").classList.remove("hidden"); hasError = true; }
+    if (getSelectedRoles().includes("Shareholder") && !document.getElementById("number-of-shares").value) {
+      document.getElementById("shares-error").classList.remove("hidden");
+      hasError = true;
+    }
+    const emailValue = document.getElementById("email-address").value.trim();
+    if (emailValue && !validateEmail(emailValue)) {
+      document.getElementById("email-error").classList.remove("hidden");
+      hasError = true;
+    }
+  } else if (type === "Legal Person") {
+    if (!document.getElementById("registered-name").value.trim()) { document.getElementById("legal-name-error").classList.remove("hidden"); hasError = true; }
+    if (getSelectedRoles().length === 0) { document.getElementById("legal-role-error").classList.remove("hidden"); hasError = true; }
+    if (!document.getElementById("legal-number-of-shares").value) { document.getElementById("legal-shares-error").classList.remove("hidden"); hasError = true; }
+    const emailValue = document.getElementById("legal-email-address").value.trim();
+    if (emailValue && !validateEmail(emailValue)) {
+      document.getElementById("legal-email-error").classList.remove("hidden");
+      hasError = true;
+    }
   }
 
-  const type = document.getElementById(SELECTORS.stakeholderType).value;
-  stakeholderRecord = {
-    Application_No: application_id,
-    Layout: "3769920000261136001",
-    Title: document.getElementById("title")?.value,
-    First_Name: document.getElementById("first-name")?.value,
-    Middle_Name: document.getElementById("middle-name")?.value,
-    Last_Name: document.getElementById("last-name")?.value,
-    Roles_s: getSelectedRoles(),
-    Email: document.getElementById("email-address")?.value,
-    Number_of_Shares: document.getElementById("number-of-shares")?.value || document.getElementById("legal-number-of-shares")?.value,
-    Shareholder_Type: type,
-    Name: getFullName(),
-    JP_Company_Brand_Name: document.getElementById("registered-name")?.value,
-    JP_Email_Address: document.getElementById("legal-email-address")?.value,
-    Account: account_id,
-    Full_Name: getFullName(),
-    Gender: gender
+  if (hasError) return;
+
+  state.isSubmitting = true;
+  const btn = document.getElementById(SELECTORS.submitButton);
+  btn.disabled = true;
+  btn.textContent = "Processing...";
+
+  const rawShares = document.getElementById("number-of-shares")?.value || document.getElementById("legal-number-of-shares")?.value;
+  const cleanShares = rawShares ? rawShares.replace(/,/g, "") : "";
+  const title = document.getElementById("title")?.value || "";
+  const firstName = document.getElementById("first-name")?.value || "";
+  const middleName = document.getElementById("middle-name")?.value || "";
+  const lastName = document.getElementById("last-name")?.value || "";
+  const email = document.getElementById("email-address")?.value || document.getElementById("legal-email-address")?.value || "";
+  const regName = document.getElementById("registered-name")?.value || "";
+
+  const fullName = type === "Natural Person" ? `${firstName} ${middleName} ${lastName}`.replace(/\s+/g, ' ').trim() : "";
+  const brandName = type === "Natural Person" ? `${firstName} ${lastName}`.trim() : regName;
+
+  const funcArgs = {
+    "Application_No": state.application_id,
+    "Layout": "3769920000261136001",
+    "Title": title,
+    "First_Name": firstName,
+    "Middle_Name": middleName,
+    "Last_Name": lastName,
+    "Full_Name": fullName,
+    "Name": fullName,
+    "JP_Email_Address": email,
+    "JP_Company_Brand_Name": brandName,
+    "Account": state.account_id,
+    "Roles_s": getSelectedRoles().join(","),
+    "Number_of_Shares": cleanShares,
+    "Shareholder_Type": type,
+    "Gender": ["Mrs.", "Ms."].includes(title) ? "Female" : (title === "Mr." ? "Male" : "")
   };
 
   try {
-    const response = await ZOHO.CRM.API.insertRecord({
-      Entity: "Company_Members",
-      APIData: stakeholderRecord,
-      Trigger: ["workflow"],
-    });
-
-    const result = response.data[0];
-    if (result.code === "SUCCESS") {
-      cm_id = result.details.id;
-      showPopup("Company Member created successfully!", "success");
-      window.open(`https://crm.zoho.com/crm/org682300086/tab/CustomModule32/${cm_id}`, "_blank").focus();
-      stakeholderRecord = {};
+    const funcRes = await ZOHO.CRM.FUNCTIONS.execute("aml_create_company_member_1", funcArgs);
+    if (funcRes && funcRes.code === "success") {
+      showPopup("success");
+      setTimeout(() => location.reload(), 2000);
     } else {
-      showPopup("Please contact support: " + result.message);
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Submit";
+      showPopup("error");
     }
   } catch (error) {
-    console.error("Error creating record:", error);
-    alert("Creation error: " + error.message);
-    submitBtn.disabled = false;
-    submitBtn.textContent = "Submit";
+    showPopup("error");
+  } finally {
+    state.isSubmitting = false;
+    btn.disabled = false;
+    btn.textContent = "Submit";
   }
 }
 
-// Initialization
 document.addEventListener("DOMContentLoaded", () => {
   ZOHO.embeddedApp.init();
-  document.getElementById(SELECTORS.submitButton).addEventListener("click", create_record);
+  document.getElementById(SELECTORS.submitButton).addEventListener("click", handleSubmit);
   handleRoleClickEvents();
+  handleShareInputFormatting();
 });
 
-// PageLoad handler
 ZOHO.embeddedApp.on("PageLoad", async (entity) => {
   try {
     const entity_id = entity.EntityId[0];
-
-    const newLicenseRes = await ZOHO.CRM.API.getRecord({
-      Entity: "New_License_Forms",
-      approved: "both",
-      RecordID: entity_id,
-    });
-
-    const newLicenseData = newLicenseRes.data[0];
-    application_id = newLicenseData.New_License_Application.id;
-    application_name = newLicenseData.New_License_Application.name;
-    const company_formation_type = newLicenseData.Legal_Type;
-
-    // Fetch Applications1 record
-    const applicationRes = await ZOHO.CRM.API.getRecord({
-      Entity: "Applications1",
-      approved: "both",
-      RecordID: application_id,
-    });
-
-    const applicationData = applicationRes.data[0];
-    deal_id = applicationData.Deal_Name.id;
-    account_id = applicationData.Account_Name.id;
-
-    // Fetch related Company Members under the application
-    const companyMembersRes = await ZOHO.CRM.API.getRelatedRecords({
-      Entity: "Applications1",
-      RecordID: application_id,
-      RelatedList: "Company_Members",
-      page: 1,
-      per_page: 200,
-    });
-    console.log(companyMembersRes);
-
-    const existingMember = Array.isArray(companyMembersRes.data)
-  ? companyMembersRes.data.find(cm => cm.Shareholder_Type === "Natural Person")
-  : null;
-
-    // Validation logic
-    if (existingMember && company_formation_type === "General Freelance") {
-      const message = "A <strong>Natural Person</strong> Stakeholder already exists under this application. You cannot create another Company Member.";
-      showPopup(message);
-
-      // Disable submit button
-      const submitBtn = document.getElementById(SELECTORS.submitButton);
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Restricted";
-      return;
-    }
-
-    // Fetch Account -> Contact
-    const accountRes = await ZOHO.CRM.API.getRecord({
-      Entity: "Accounts",
-      approved: "both",
-      RecordID: account_id,
-    });
-
-    const accountData = accountRes.data[0];
-    contact_id = accountData.Primary_Contact.id;
-
+    const newLicenseRes = await ZOHO.CRM.API.getRecord({ Entity: "New_License_Forms", RecordID: entity_id });
+    state.application_id = newLicenseRes.data[0].New_License_Application.id;
+    const appRes = await ZOHO.CRM.API.getRecord({ Entity: "Applications1", RecordID: state.application_id });
+    state.account_id = appRes.data[0].Account_Name.id;
   } catch (error) {
-    console.error("PageLoad error:", error);
-    showPopup("Error loading application data.");
-    document.getElementById(SELECTORS.submitButton).disabled = true;
+    console.error("Initialization error", error);
   }
 });
