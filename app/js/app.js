@@ -60,16 +60,27 @@ function showPopup(type = "error") {
   if (type === "success") {
     icon.innerHTML = "✓";
     icon.className = "mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 text-green-600";
-    title.textContent = "Success";
+    title.textContent = "Successfully created a company member!";
   } else {
     icon.innerHTML = "!";
     icon.className = "mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 text-red-600";
-    title.textContent = "Internal server error.";
+    if (!title.innerHTML.includes("<a")) {
+      title.textContent = "Internal server error.";
+    }
   }
 }
 
 function hidePopup() {
-  document.getElementById(SELECTORS.popup).classList.add("hidden");
+  const popup = document.getElementById(SELECTORS.popup);
+  const titleText = document.getElementById(SELECTORS.popupTitle).textContent;
+
+  popup.classList.add("hidden");
+  
+  if (titleText.includes("Successfully")) {
+    ZOHO.CRM.UI.Popup.close();
+  }
+  
+  document.getElementById(SELECTORS.popupTitle).innerHTML = "";
 }
 
 function toggleForms() {
@@ -243,9 +254,28 @@ async function handleSubmit(event) {
 
   try {
     const funcRes = await ZOHO.CRM.FUNCTIONS.execute("aml_create_company_member_1", funcArgs);
-    if (funcRes && funcRes.code === "success") {
-      showPopup("success");
-      setTimeout(() => location.reload(), 2000);
+    const outputString = funcRes.details.output;
+    let companyMemberID;
+    
+    try { 
+      const responseData = JSON.parse(outputString); 
+      companyMemberID = responseData.id; 
+    } catch (e) { 
+      console.error("Parse Error", e); 
+    }
+
+    if (companyMemberID) {
+      const license_url = "https://crm.zoho.com/crm/org682300086/tab/CustomModule32/" + companyMemberID;
+      const newWindow = window.open(license_url, "_blank");
+
+      if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
+        const titleEl = document.getElementById(SELECTORS.popupTitle);
+        titleEl.innerHTML = "Popup Blocked! Please enable popups or <a href='" + license_url + "' target='_blank' class='text-blue-600 underline font-bold'>click here to open the record</a>.";
+        showPopup("error");
+      } else {
+        showPopup("success");
+        newWindow.focus();
+      }
     } else {
       showPopup("error");
     }
@@ -263,6 +293,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById(SELECTORS.submitButton).addEventListener("click", handleSubmit);
   handleRoleClickEvents();
   handleShareInputFormatting();
+  document.getElementById(SELECTORS.stakeholderType).addEventListener("change", toggleForms);
 });
 
 ZOHO.embeddedApp.on("PageLoad", async (entity) => {

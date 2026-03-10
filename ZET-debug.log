@@ -16,3 +16,27 @@
 [error] [2026-03-10T10:53:55.474Z] : × Below file formats are not allowed in Sigma
 [info] [2026-03-10T10:53:55.474Z] :  ==> app\.gitignore
 [info] [2026-03-10T10:53:55.475Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2026-03-10T11:07:20.420Z] : × Below file formats are not allowed in Sigma
+[info] [2026-03-10T11:07:20.422Z] :  ==> app\.gitignore
+[info] [2026-03-10T11:07:20.422Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2026-03-10T11:07:25.943Z] : × Below file formats are not allowed in Sigma
+[info] [2026-03-10T11:07:25.945Z] :  ==> app\.gitignore
+[info] [2026-03-10T11:07:25.946Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2026-03-10T11:07:25.949Z] : × Below file formats are not allowed in Sigma
+[info] [2026-03-10T11:07:25.950Z] :  ==> app\.gitignore
+[info] [2026-03-10T11:07:25.950Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2026-03-10T11:07:35.901Z] : × Below file formats are not allowed in Sigma
+[info] [2026-03-10T11:07:35.903Z] :  ==> app\.gitignore
+[info] [2026-03-10T11:07:35.904Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2026-03-10T11:07:35.907Z] : × Below file formats are not allowed in Sigma
+[info] [2026-03-10T11:07:35.907Z] :  ==> app\.gitignore
+[info] [2026-03-10T11:07:35.908Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2026-03-10T11:40:25.465Z] : × Below file formats are not allowed in Sigma
+[info] [2026-03-10T11:40:25.467Z] :  ==> app\.gitignore
+[info] [2026-03-10T11:40:25.468Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2026-03-10T11:40:28.430Z] : × Below file formats are not allowed in Sigma
+[info] [2026-03-10T11:40:28.432Z] :  ==> app\.gitignore
+[info] [2026-03-10T11:40:28.433Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
+[error] [2026-03-10T11:40:28.437Z] : × Below file formats are not allowed in Sigma
+[info] [2026-03-10T11:40:28.437Z] :  ==> app\.gitignore
+[info] [2026-03-10T11:40:28.438Z] : Note - File formats that can be packed are: txt, md, xml, dre, jpg, jpeg, png, gif, css, js, html, json, mp3, svg, woff, ttf, eot, webm, mp4, and woff2
