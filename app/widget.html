@@ -66,6 +66,18 @@
                         <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="Authorized Person (for legal person)">Authorized Person (for legal person)</div>
                         <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="Power of Attorney">Power of Attorney</div>
                         <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="Head Office">Head Office</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="2nd Layer_shareholders">2nd Layer_shareholders</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="2nd Layer_UBO">2nd Layer_UBO</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="2nd Layer_Stakeholders">2nd Layer_Stakeholders</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="2nd Layer_Authorized Person">2nd Layer_Authorized Person</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="3rd Layer_shareholders">3rd Layer_shareholders</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="3rd Layer_UBO">3rd Layer_UBO</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="3rd Layer_Stakeholders">3rd Layer_Stakeholders</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="3rd Layer_Authorized Person">3rd Layer_Authorized Person</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="4th Layer_shareholders">4th Layer_shareholders</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="4th Layer_UBO">4th Layer_UBO</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="4th Layer_Stakeholders">4th Layer_Stakeholders</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="4th Layer_Authorized Person">4th Layer_Authorized Person</div>
                     </div>
                     <input type="hidden" id="role-values" name="role-values" value="" />
                     <div id="role-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Stakeholder Role is empty</div>
@@ -98,6 +110,8 @@
                     <div id="legal-options-list" class="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl max-h-48 overflow-y-auto hidden">
                         <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="Shareholder">Shareholder</div>
                         <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="2nd Layer_shareholders">2nd Layer_shareholders</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="3rd Layer_shareholders">3rd Layer_shareholders</div>
+                        <div class="p-2 hover:bg-blue-50 cursor-pointer" data-value="4th Layer_shareholders">4th Layer_shareholders</div>
                     </div>
                     <input type="hidden" id="legal-role-values" name="role-values" value="" />
                     <div id="legal-role-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Stakeholder Role is empty</div>
@@ -109,7 +123,7 @@
                     <div id="legal-shares-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Number of Shares is empty</div>
                 </div>
                 <div>
-                    <label for="legal-email-address" class="block font-bold text-slate-700 mb-1">Email Address</label>
+                    <label for="legal-email-address" class="block font-bold text-slate-700 mb-1">Email Address(Authorized Person)</label>
                     <input type="email" id="legal-email-address" name="legal-email-address" class="w-full border border-slate-300 rounded-lg p-2.5">
                     <div id="legal-email-error" class="text-red-500 text-[10px] mt-1 font-semibold hidden">Invalid email format (Ex. lebron@gmail.com)</div>
                 </div>

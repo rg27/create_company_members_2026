@@ -17,6 +17,36 @@ let state = {
 
 let selectedRoles = [];
 
+// --- POPUP SYSTEM ---
+function showPopup(type = "error", customMessage = "") {
+  const popup = document.getElementById(SELECTORS.popup);
+  const icon = document.getElementById("modal-icon");
+  const title = document.getElementById(SELECTORS.popupTitle);
+  popup.classList.remove("hidden");
+  
+  if (type === "success") {
+    icon.innerHTML = "✓";
+    icon.className = "mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 text-green-600";
+    title.textContent = customMessage || "Successfully created a company member!";
+  } else {
+    icon.innerHTML = "!";
+    icon.className = "mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 text-red-600";
+    title.textContent = customMessage || "Internal server error.";
+  }
+}
+
+function hidePopup() {
+  const popup = document.getElementById(SELECTORS.popup);
+  const titleText = document.getElementById(SELECTORS.popupTitle).textContent;
+  popup.classList.add("hidden");
+  
+  if (titleText.includes("Successfully")) {
+    ZOHO.CRM.UI.Popup.close();
+  }
+  document.getElementById(SELECTORS.popupTitle).innerHTML = "";
+}
+
+// --- FORM UTILITIES ---
 function validateEmail(email) {
   const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return re.test(String(email).toLowerCase());
@@ -51,42 +81,9 @@ function getRoleSelectors() {
   };
 }
 
-function showPopup(type = "error") {
-  const popup = document.getElementById(SELECTORS.popup);
-  const icon = document.getElementById("modal-icon");
-  const title = document.getElementById(SELECTORS.popupTitle);
-  popup.classList.remove("hidden");
-  
-  if (type === "success") {
-    icon.innerHTML = "✓";
-    icon.className = "mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 text-green-600";
-    title.textContent = "Successfully created a company member!";
-  } else {
-    icon.innerHTML = "!";
-    icon.className = "mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 text-red-600";
-    if (!title.innerHTML.includes("<a")) {
-      title.textContent = "Internal server error.";
-    }
-  }
-}
-
-function hidePopup() {
-  const popup = document.getElementById(SELECTORS.popup);
-  const titleText = document.getElementById(SELECTORS.popupTitle).textContent;
-
-  popup.classList.add("hidden");
-  
-  if (titleText.includes("Successfully")) {
-    ZOHO.CRM.UI.Popup.close();
-  }
-  
-  document.getElementById(SELECTORS.popupTitle).innerHTML = "";
-}
-
 function toggleForms() {
   const type = document.getElementById(SELECTORS.stakeholderType).value;
   const isNatural = type === "Natural Person";
-  
   document.getElementById(SELECTORS.naturalForm).style.display = isNatural ? "block" : "none";
   document.getElementById(SELECTORS.legalForm).style.display = isNatural ? "none" : "block";
   
@@ -95,17 +92,8 @@ function toggleForms() {
     submitBtn.classList.remove("hidden");
     document.querySelectorAll('[id$="-error"]').forEach(el => el.classList.add("hidden"));
   }
-
   selectedRoles = [];
   updateSelectedRolesUI([]);
-}
-
-function updateDropdownOptions() {
-  const { optionsList } = getRoleSelectors();
-  if (!optionsList) return;
-  optionsList.querySelectorAll("div[data-value]").forEach(opt => {
-    opt.style.display = selectedRoles.includes(opt.dataset.value) ? "none" : "block";
-  });
 }
 
 function updateSelectedRolesUI(presetRoles = selectedRoles) {
@@ -128,7 +116,6 @@ function handleRoleClickEvents() {
     if (!input) return;
 
     if (e.target === input) {
-      updateDropdownOptions();
       optionsList.classList.toggle("hidden");
       return; 
     }
@@ -140,9 +127,6 @@ function handleRoleClickEvents() {
         selectedRoles.push(value);
         updateSelectedRolesUI();
         toggleSharesField();
-        updateDropdownOptions();
-        const errorId = document.getElementById(SELECTORS.stakeholderType).value === "Legal Person" ? "legal-role-error" : "role-error";
-        document.getElementById(errorId)?.classList.add("hidden");
       }
       return; 
     }
@@ -152,13 +136,11 @@ function handleRoleClickEvents() {
       selectedRoles = selectedRoles.filter(role => role !== value);
       updateSelectedRolesUI();
       toggleSharesField();
-      updateDropdownOptions();
       return;
     }
 
     if (!e.target.closest(".custom-multiselect")) {
-      const allLists = document.querySelectorAll("#options-list, #legal-options-list");
-      allLists.forEach(list => list.classList.add("hidden"));
+      document.querySelectorAll("#options-list, #legal-options-list").forEach(list => list.classList.add("hidden"));
     }
   });
 }
@@ -176,40 +158,62 @@ function getSelectedRoles() {
   return hiddenInput ? hiddenInput.value.split(",").filter(r => r.trim()) : [];
 }
 
+// --- SUBMIT LOGIC ---
 async function handleSubmit(event) {
   event.preventDefault();
   if (state.isSubmitting) return;
 
   const type = document.getElementById(SELECTORS.stakeholderType).value;
   let hasError = false;
-
   document.querySelectorAll('[id$="-error"]').forEach(el => el.classList.add("hidden"));
 
-  if (!type) {
-    document.getElementById(SELECTORS.typeError).classList.remove("hidden");
-    hasError = true;
+  // Validation Logic
+  if (!type) { 
+    document.getElementById(SELECTORS.typeError).classList.remove("hidden"); 
+    hasError = true; 
   }
 
   if (type === "Natural Person") {
     if (!document.getElementById("title").value) { document.getElementById("title-error").classList.remove("hidden"); hasError = true; }
     if (!document.getElementById("first-name").value.trim()) { document.getElementById("first-name-error").classList.remove("hidden"); hasError = true; }
     if (!document.getElementById("last-name").value.trim()) { document.getElementById("last-name-error").classList.remove("hidden"); hasError = true; }
-    if (getSelectedRoles().length === 0) { document.getElementById("role-error").classList.remove("hidden"); hasError = true; }
-    if (getSelectedRoles().includes("Shareholder") && !document.getElementById("number-of-shares").value) {
-      document.getElementById("shares-error").classList.remove("hidden");
-      hasError = true;
+    
+    // Role validation
+    const roles = getSelectedRoles();
+    if (roles.length === 0) { 
+      document.getElementById("role-error").classList.remove("hidden"); 
+      hasError = true; 
     }
-    const emailValue = document.getElementById("email-address").value.trim();
-    if (emailValue && !validateEmail(emailValue)) {
+
+    // Shares validation for Natural Person (Shareholder only)
+    if (roles.includes("Shareholder")) {
+      const sharesVal = document.getElementById("number-of-shares").value.trim();
+      if (!sharesVal) {
+        document.getElementById("shares-error").classList.remove("hidden");
+        hasError = true;
+      }
+    }
+    
+    // Email Validation
+    const emailVal = document.getElementById("email-address").value.trim();
+    if (emailVal && !validateEmail(emailVal)) {
       document.getElementById("email-error").classList.remove("hidden");
       hasError = true;
     }
   } else if (type === "Legal Person") {
     if (!document.getElementById("registered-name").value.trim()) { document.getElementById("legal-name-error").classList.remove("hidden"); hasError = true; }
     if (getSelectedRoles().length === 0) { document.getElementById("legal-role-error").classList.remove("hidden"); hasError = true; }
-    if (!document.getElementById("legal-number-of-shares").value) { document.getElementById("legal-shares-error").classList.remove("hidden"); hasError = true; }
-    const emailValue = document.getElementById("legal-email-address").value.trim();
-    if (emailValue && !validateEmail(emailValue)) {
+    
+    // Shares validation for Legal Person (Always Mandatory)
+    const legalSharesVal = document.getElementById("legal-number-of-shares").value.trim();
+    if (!legalSharesVal) {
+      document.getElementById("legal-shares-error").classList.remove("hidden");
+      hasError = true;
+    }
+
+    // Email Validation
+    const legalEmailVal = document.getElementById("legal-email-address").value.trim();
+    if (legalEmailVal && !validateEmail(legalEmailVal)) {
       document.getElementById("legal-email-error").classList.remove("hidden");
       hasError = true;
     }
@@ -222,64 +226,48 @@ async function handleSubmit(event) {
   btn.disabled = true;
   btn.textContent = "Processing...";
 
-  const rawShares = document.getElementById("number-of-shares")?.value || document.getElementById("legal-number-of-shares")?.value;
-  const cleanShares = rawShares ? rawShares.replace(/,/g, "") : "";
+  const rawShares = type === "Natural Person" ? (document.getElementById("number-of-shares")?.value || "0") : (document.getElementById("legal-number-of-shares")?.value || "0");
+  const cleanShares = rawShares.toString().replace(/,/g, "");
   const title = document.getElementById("title")?.value || "";
   const firstName = document.getElementById("first-name")?.value || "";
   const middleName = document.getElementById("middle-name")?.value || "";
   const lastName = document.getElementById("last-name")?.value || "";
-  const email = document.getElementById("email-address")?.value || document.getElementById("legal-email-address")?.value || "";
+  const email = (type === "Natural Person" ? document.getElementById("email-address")?.value : document.getElementById("legal-email-address")?.value) || "";
   const regName = document.getElementById("registered-name")?.value || "";
-
   const fullName = type === "Natural Person" ? `${firstName} ${middleName} ${lastName}`.replace(/\s+/g, ' ').trim() : "";
   const brandName = type === "Natural Person" ? `${firstName} ${lastName}`.trim() : regName;
 
-  const funcArgs = {
-    "Application_No": state.application_id,
+  const dataPayload = {
+    "Application_No": String(state.application_id || ""),
     "Layout": "3769920000261136001",
-    "Title": title,
-    "First_Name": firstName,
-    "Middle_Name": middleName,
-    "Last_Name": lastName,
-    "Full_Name": fullName,
-    "Name": fullName,
-    "JP_Email_Address": email,
-    "JP_Company_Brand_Name": brandName,
-    "Account": state.account_id,
+    "Account": String(state.account_id || ""),
+    "Shareholder_Type": String(type),
     "Roles_s": getSelectedRoles().join(","),
-    "Number_of_Shares": cleanShares,
-    "Shareholder_Type": type,
-    "Gender": ["Mrs.", "Ms."].includes(title) ? "Female" : (title === "Mr." ? "Male" : "")
+    "Number_of_Shares": String(cleanShares),
+    "Title": String(title),
+    "First_Name": String(firstName),
+    "Middle_Name": String(middleName),
+    "Last_Name": String(lastName),
+    "Full_Name": String(fullName),
+    "Name": String(fullName),
+    "Gender": ["Mrs.", "Ms."].includes(title) ? "Female" : (title === "Mr." ? "Male" : ""),
+    "JP_Email_Address": String(email),
+    "JP_Company_Brand_Name": String(brandName)
   };
 
   try {
-    const funcRes = await ZOHO.CRM.FUNCTIONS.execute("aml_create_company_member_1", funcArgs);
-    const outputString = funcRes.details.output;
-    let companyMemberID;
+    const funcRes = await ZOHO.CRM.FUNCTIONS.execute("aml_create_company_member_v2", { "arguments": JSON.stringify(dataPayload) });
+    const responseData = JSON.parse(funcRes.details.output);
     
-    try { 
-      const responseData = JSON.parse(outputString); 
-      companyMemberID = responseData.id; 
-    } catch (e) { 
-      console.error("Parse Error", e); 
-    }
-
-    if (companyMemberID) {
-      const license_url = "https://crm.zoho.com/crm/org682300086/tab/CustomModule32/" + companyMemberID;
-      const newWindow = window.open(license_url, "_blank");
-
-      if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
-        const titleEl = document.getElementById(SELECTORS.popupTitle);
-        titleEl.innerHTML = "Popup Blocked! Please enable popups or <a href='" + license_url + "' target='_blank' class='text-blue-600 underline font-bold'>click here to open the record</a>.";
-        showPopup("error");
-      } else {
-        showPopup("success");
-        newWindow.focus();
-      }
+    if (responseData.status === "success") {
+      showPopup("success");
+      const recordUrl = `https://crm.zoho.com/crm/org682300086/tab/CustomModule32/${responseData.id}`;
+      window.open(recordUrl, "_blank");
     } else {
       showPopup("error");
     }
   } catch (error) {
+    console.error("Execution Error:", error);
     showPopup("error");
   } finally {
     state.isSubmitting = false;
@@ -303,7 +291,8 @@ ZOHO.embeddedApp.on("PageLoad", async (entity) => {
     state.application_id = newLicenseRes.data[0].New_License_Application.id;
     const appRes = await ZOHO.CRM.API.getRecord({ Entity: "Applications1", RecordID: state.application_id });
     state.account_id = appRes.data[0].Account_Name.id;
+    console.log("State Loaded:", state);
   } catch (error) {
-    console.error("Initialization error", error);
+    console.error("Init error", error);
   }
 });
