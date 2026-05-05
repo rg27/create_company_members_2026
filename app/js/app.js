@@ -12,6 +12,7 @@ const SELECTORS = {
 let state = {
   application_id: null,
   account_id: null,
+  current_user_id: null,
   isSubmitting: false
 };
 
@@ -178,14 +179,12 @@ async function handleSubmit(event) {
     if (!document.getElementById("first-name").value.trim()) { document.getElementById("first-name-error").classList.remove("hidden"); hasError = true; }
     if (!document.getElementById("last-name").value.trim()) { document.getElementById("last-name-error").classList.remove("hidden"); hasError = true; }
     
-    // Role validation
     const roles = getSelectedRoles();
     if (roles.length === 0) { 
       document.getElementById("role-error").classList.remove("hidden"); 
       hasError = true; 
     }
 
-    // Shares validation for Natural Person (Shareholder only)
     if (roles.includes("Shareholder")) {
       const sharesVal = document.getElementById("number-of-shares").value.trim();
       if (!sharesVal) {
@@ -194,7 +193,6 @@ async function handleSubmit(event) {
       }
     }
     
-    // Email Validation
     const emailVal = document.getElementById("email-address").value.trim();
     if (emailVal && !validateEmail(emailVal)) {
       document.getElementById("email-error").classList.remove("hidden");
@@ -204,14 +202,12 @@ async function handleSubmit(event) {
     if (!document.getElementById("registered-name").value.trim()) { document.getElementById("legal-name-error").classList.remove("hidden"); hasError = true; }
     if (getSelectedRoles().length === 0) { document.getElementById("legal-role-error").classList.remove("hidden"); hasError = true; }
     
-    // Shares validation for Legal Person (Always Mandatory)
     const legalSharesVal = document.getElementById("legal-number-of-shares").value.trim();
     if (!legalSharesVal) {
       document.getElementById("legal-shares-error").classList.remove("hidden");
       hasError = true;
     }
 
-    // Email Validation
     const legalEmailVal = document.getElementById("legal-email-address").value.trim();
     if (legalEmailVal && !validateEmail(legalEmailVal)) {
       document.getElementById("legal-email-error").classList.remove("hidden");
@@ -241,6 +237,7 @@ async function handleSubmit(event) {
     "Application_No": String(state.application_id || ""),
     "Layout": "3769920000261136001",
     "Account": String(state.account_id || ""),
+    "Created_By_ID": String(state.current_user_id || ""),
     "Shareholder_Type": String(type),
     "Roles_s": getSelectedRoles().join(","),
     "Number_of_Shares": String(cleanShares),
@@ -254,6 +251,8 @@ async function handleSubmit(event) {
     "JP_Email_Address": String(email),
     "JP_Company_Brand_Name": String(brandName)
   };
+
+  console.log("Data Payload:", dataPayload);
 
   try {
     const funcRes = await ZOHO.CRM.FUNCTIONS.execute("aml_create_company_member_v2", { "arguments": JSON.stringify(dataPayload) });
@@ -286,6 +285,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
 ZOHO.embeddedApp.on("PageLoad", async (entity) => {
   try {
+    ZOHO.CRM.CONFIG.getCurrentUser().then(function(data){
+      console.log("Current User Data Raw:", data);
+      if(data.users && data.users.length > 0) {
+        state.current_user_id = data.users[0].id;
+        console.log("Current User ID Extracted:", state.current_user_id);
+      }
+    });
+
     const entity_id = entity.EntityId[0];
     const newLicenseRes = await ZOHO.CRM.API.getRecord({ Entity: "New_License_Forms", RecordID: entity_id });
     state.application_id = newLicenseRes.data[0].New_License_Application.id;
